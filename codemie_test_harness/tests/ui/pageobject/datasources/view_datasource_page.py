@@ -29,23 +29,22 @@ from codemie_test_harness.tests.ui.pageobject.datasources.datasource_sidebar imp
 )
 
 
-# "Last indexed" renders as e.g. "Jul 17, 14:52 (55 days ago)": minute precision,
-# no year, in the browser's local time zone.
-LAST_INDEXED_PATTERN = re.compile(r"^\s*([A-Z][a-z]{2}\s+\d{1,2},\s+\d{1,2}:\d{2})")
-LAST_INDEXED_FORMAT = "%b %d, %H:%M"
+# "Last indexed" renders as e.g. "11/28/2026, 00:24 (2h ago)": minute precision,
+# in the browser's local time zone.
+LAST_INDEXED_PATTERN = re.compile(r"^\s*(\d{1,2}/\d{1,2}/\d{4},\s+\d{1,2}:\d{2})")
+LAST_INDEXED_FORMAT = "%m/%d/%Y, %H:%M"
 
 
 def parse_last_indexed(text: str) -> datetime:
     """Parse the date part of a 'Last indexed' value into a naive local datetime.
 
-    The UI omits the year, so the current year is assumed. Raises ValueError when
-    the text does not start with a 'Mon D, HH:MM' timestamp.
+    The UI shows the full date, e.g. '11/28/2026, 00:24 (2h ago)'. Raises ValueError
+    when the text does not start with an 'MM/DD/YYYY, HH:MM' timestamp.
     """
     match = LAST_INDEXED_PATTERN.match(text)
     if match is None:
         raise ValueError(f"Unrecognised 'Last indexed' value: {text!r}")
-    parsed = datetime.strptime(match.group(1), LAST_INDEXED_FORMAT)
-    return parsed.replace(year=datetime.now().year)
+    return datetime.strptime(match.group(1), LAST_INDEXED_FORMAT)
 
 
 class ViewDatasourcePage(BasePage):
@@ -190,7 +189,7 @@ class ViewDatasourcePage(BasePage):
 
     @property
     def last_indexed_value(self):
-        """Value element next to the 'Last indexed' label, e.g. 'Jul 17, 14:52 (55 days ago)'."""
+        """Value element next to the 'Last indexed' label, e.g. '11/28/2026, 00:24 (2h ago)'."""
         return self.last_indexed_label.locator("xpath=following-sibling::*[1]")
 
     # Configuration Section
